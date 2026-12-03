@@ -160,3 +160,4 @@ an open line on a finished plan, or a live plan indexed nowhere. Rule and gramma
       command) so that `email_delete` needs review; the pull request would go to their
       repository, none is needed here. Draft the replies in Marlin's voice for his send; never
       post without his go (2026-11-18)
+- [ ] fix: main is red after #56 (351ce2f14e), the next release waits until it is green again: "Deploy site to Cloudflare Pages" failed (https://github.com/marlinjai/email-mcp/actions/runs/47078539938): the run deploys, releases or migrates, so it is neither rerun nor reverted unattended. <!-- land-pr:main-red 351ce2f1 --> (2026-12-03)
