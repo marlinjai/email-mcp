@@ -14,7 +14,9 @@ date: 2026-12-03
 
 Belongs to [the organic visibility plan](../plans/2026-12-03-organic-visibility.md).
 Every text below is a draft for Marlin to post himself. All examples use invented
-data; never replace them with real mail.
+data; never replace them with real mail. Every claim is factual and can be checked
+against the README, the code or the public demo; there are no personal anecdotes. Add
+a first-person story only if Marlin writes or confirms it himself.
 
 Assets:
 
@@ -47,17 +49,17 @@ Pull request title for both: `Add email-mcp (Gmail, Outlook, iCloud and IMAP)`.
 
 ## r/mcp post
 
-**Title:** I built an MCP server that handles Gmail, Outlook, iCloud and IMAP in one place
+**Title:** email-mcp: one open source MCP server for Gmail, Outlook, iCloud and IMAP
 
 **Body:**
 
-I've got a work Gmail, an iCloud I actually live in, and an old Hotmail that still gets important stuff. Every email MCP server I found did one provider. So I built one that does all four.
+email-mcp connects an AI assistant to Gmail (through the Gmail API), Outlook (Microsoft Graph), iCloud and any IMAP mailbox with one set of tools, so a single assistant session can work across several accounts at once.
 
 email-mcp gives your assistant 36 tools: search, read, threaded replies, drafts, batch archive and delete (up to 1,000 per call on Gmail), spam reports, block rules, and moving mail between accounts with the original sender and date intact.
 
-The part I spent the most time on is safety. An assistant that reads mail can be told by a mail to do things. So attachments only come from one folder you name, and forwarding rules only reach addresses you allow-listed yourself, both in the server's environment where no tool can change them. And if you want to start read-only, the README has a Claude Code `deny` list that leaves only the 13 reading tools.
+An assistant that reads mail can be told by a mail to do things. So attachments only come from one folder you name, and forwarding rules only reach addresses you allow-listed yourself, both in the server's environment where no tool can change them. And if you want to start read-only, the README has a Claude Code `deny` list that leaves only the 13 reading tools.
 
-It runs locally, there's no server of mine in between, and it's MIT.
+It runs locally as a stdio server, talks directly to each provider, and is MIT licensed.
 
 - Repo: https://github.com/marlinjai/email-mcp
 - Demo with an invented inbox: https://email.lumitra.co/demo/
@@ -69,11 +71,11 @@ What would you want an email MCP server to do that this one doesn't?
 
 ## r/ClaudeAI post
 
-**Title:** Claude Code cleaned 312 newsletters out of my inbox in one tool call
+**Title:** Archiving 312 newsletters in one tool call with Claude Code (demo inbox)
 
 **Body:** Same core as the r/mcp post, opening with the use case instead of the provider list:
 
-"Archive every newsletter older than a week and block the three senders I never open." That's one sentence to Claude Code: one search, one batch move, three block rules, and the inbox drops from 1,248 to 936. (Numbers from the demo inbox, not mine.)
+"Archive every newsletter older than a week and block the three senders I never open." In the public demo that is one request: one search, one batch move, three block rules, and the invented inbox drops from 1,248 to 936 messages. Anyone can replay it at https://email.lumitra.co/demo/.
 
 Then the provider paragraph, the read-only `deny` tip, the links and the Gmail caveat as above.
 
@@ -85,14 +87,14 @@ Then the provider paragraph, the read-only `deny` tip, the links and the Gmail c
 
 email-mcp lets an AI assistant (Claude Code, Claude Desktop, Cursor, anything that speaks the Model Context Protocol) work with your mail across Gmail, Outlook, iCloud and plain IMAP. It runs on your machine and uses each provider's own API: the Gmail API, Microsoft Graph, IMAP for the rest.
 
-A few things I cared about:
+Design points, each documented in the README:
 
 - Compact search by default: headers only, about 20 KB instead of 1.4 MB for the same results, so a long session doesn't burn its context on bodies it never reads.
 - Batch tools that match the provider: one Gmail call for up to 1,000 messages, batches of 20 on Outlook, Unique Identifier (UID) ranges on IMAP.
 - Prompt injection by mail is a real risk for anything that reads mail and can act. File attachments are limited to one folder and forwarding to an allow-list, both set outside the reach of the tools.
 - Credentials are AES-256-GCM encrypted at rest, keyed to the machine or to a passphrase you set.
 
-Known limits: Google's verification of the shared Gmail sign-in is still running, so Gmail currently needs your own OAuth client. Outlook attachments are capped at 3 MB per message. There's no hosted mode; an issue asks for one and I'd like to hear whether people want it.
+Known limits: Google's verification of the shared Gmail sign-in is still running, so Gmail currently needs your own OAuth client. Outlook attachments are capped at 3 MB per message. There's no hosted mode; issue #43 asks for one, and feedback on whether people want it is welcome there.
 
 Repo: https://github.com/marlinjai/email-mcp · Demo: https://email.lumitra.co/demo/
 
