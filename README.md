@@ -1,59 +1,104 @@
-# @marlinjai/email-mcp
+# email-mcp
 
 <p align="center"><img src="assets/icon-512.png" width="120" height="120" alt="email-mcp logo"></p>
 
-A unified MCP server for email access across Gmail, Outlook, iCloud, and generic IMAP providers.
+<p align="center">
+  <a href="https://www.npmjs.com/package/@marlinjai/email-mcp"><img src="https://img.shields.io/npm/v/@marlinjai/email-mcp" alt="npm version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/@marlinjai/email-mcp" alt="MIT license"></a>
+  <a href="https://email.lumitra.co/demo/"><img src="https://img.shields.io/badge/demo-email.lumitra.co-52ffa5" alt="Interactive demo"></a>
+</p>
 
-## Features
+**Give your AI assistant an inbox, not a screenshot.** email-mcp is an open source [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server that lets Claude Code, Claude Desktop, Cursor or any other MCP client search, read, draft, send and clean up mail in Gmail, Outlook, iCloud and any IMAP mailbox. It runs on your own machine and talks straight to your provider: there is no server of ours in between, and no account to create.
 
-- **Multi-provider support** -- Gmail (REST API), Outlook (Microsoft Graph), iCloud (IMAP), and generic IMAP/SMTP
-- **OAuth2 authentication** -- Browser-based OAuth flows for Gmail and Outlook, with automatic token refresh
-- **Full email client** -- Search, read, send, reply, forward, organize, and manage drafts
-- **Batch operations** -- Delete, move, or mark hundreds of emails in a single call
-- **Lightweight search** -- Compact search results by default (~20KB vs ~1.4MB) with optional full body retrieval
-- **Encrypted credential storage** -- AES-256-GCM encryption at rest with machine-derived keys
-- **Provider-native APIs** -- Uses Gmail API and Microsoft Graph where available for richer features, falls back to IMAP for universal compatibility
+**Who it is for:** people who already work with an AI assistant and spend too much time in their inbox. Typical jobs: "find the invoice from March and save the PDF", "draft replies to the three people waiting on me", "archive every newsletter older than a week", "move this thread from my old Outlook into Gmail".
 
-## Installation
+**What makes it different**
 
-Install globally from npm:
+- **Four providers, one tool set.** 36 tools over the Gmail API, Microsoft Graph, iCloud and generic IMAP, so one assistant works across a work Gmail, a private iCloud and an old Outlook at once.
+- **Local only.** Credentials stay on your machine, encrypted at rest (AES-256-GCM, Advanced Encryption Standard) in `~/.email-mcp`.
+- **Built for real inboxes.** Batch tools take up to 1,000 messages per call on Gmail; search returns compact headers by default (about 20 KB instead of 1.4 MB for the same results); `email_transfer` moves mail between accounts with the original sender, date and thread intact.
+- **Guardrails against mail that talks to your assistant.** A message can ask an assistant to attach a private file or forward your mail elsewhere. Files are only attached from one folder you name, and forwarding rules only reach addresses you allow-list, both set in the server's environment where no tool can change them.
+- **Writes like a mail client.** Replies stay in their thread, Gmail adds your signature, and From carries your display name.
 
-```bash
-npm install -g @marlinjai/email-mcp
-```
+## Try it in five minutes
 
-Or run directly with npx (no install needed):
+Tested on 3 December 2026 with Node.js 22 from an empty home directory: the published package installs, starts, and lists its 36 tools to an MCP client.
 
-```bash
-npx @marlinjai/email-mcp
-```
-
-## Quick Start
-
-1. Run the interactive setup wizard to add your email accounts:
+**1. Add a mailbox.** The wizard asks for the provider and signs you in:
 
 ```bash
-npx -y -p @marlinjai/email-mcp@latest email-mcp-setup
+npx -y @marlinjai/email-mcp@latest setup
 ```
 
-> **The `-p`/`--package` flag is required.** This package declares two binaries (`email-mcp` for the MCP server, `email-mcp-setup` for this wizard). Without `-p`, npx runs the bin matching the *package's own name* (`email-mcp`, the server) and silently passes `email-mcp-setup` to it as an ignored argument — the server then sits waiting for MCP protocol input on stdin forever, producing no output at all. It looks exactly like a hang. `-p` tells npx explicitly which package to resolve and which of its binaries to actually run.
+The quickest accounts to connect are **iCloud** (with an [app-specific password](#icloud)), **Outlook** (browser sign-in) and **any IMAP mailbox**. **Gmail** works too, but until Google finishes verifying the shared sign-in it only admits accounts on its test list, so most people use their own Google Cloud OAuth client for now ([how](#gmail)).
 
-The wizard will walk you through provider selection and authentication. After each account, it asks if you'd like to add another — so you can set up Gmail, Outlook, and iCloud all in one go.
+**2. Connect your assistant.** In Claude Code:
 
-2. Add the server to your MCP configuration (`.mcp.json`):
+```bash
+claude mcp add email -- npx -y @marlinjai/email-mcp@latest
+```
+
+Any other MCP client takes the same command in its config file (`.mcp.json`, `claude_desktop_config.json`, Cursor's `mcp.json`):
 
 ```json
 {
   "mcpServers": {
     "email": {
       "command": "npx",
-      "args": ["@marlinjai/email-mcp"]
+      "args": ["-y", "@marlinjai/email-mcp@latest"]
     }
   }
 }
 ```
 
-3. Start using email tools in Claude Code — search your inbox, send emails, organize messages, and more.
+**3. Ask something that only reads.**
+
+> List my email accounts, then show me the five newest unread messages in my inbox. Don't change anything.
+
+The assistant calls `email_list_accounts` and then `email_search` with `unreadOnly: true` and `limit: 5`, and you get sender, subject and date for each, without the bodies.
+
+### Start read-only
+
+email-mcp has no read-only switch of its own: what an assistant may do is decided by the client. In Claude Code, this project or user `settings.json` removes every tool that sends, deletes, moves, marks or changes rules, so only the 13 reading tools are left (checked with Claude Code 2.1: the denied tools are gone from the session, even in bypass permissions mode):
+
+```json
+{
+  "permissions": {
+    "deny": [
+      "mcp__email__email_add_account", "mcp__email__email_remove_account",
+      "mcp__email__email_send", "mcp__email__email_reply", "mcp__email__email_forward",
+      "mcp__email__email_draft_create", "mcp__email__email_draft_update",
+      "mcp__email__email_move", "mcp__email__email_transfer", "mcp__email__email_delete",
+      "mcp__email__email_mark", "mcp__email__email_label", "mcp__email__email_folder_create",
+      "mcp__email__email_batch_delete", "mcp__email__email_batch_move",
+      "mcp__email__email_batch_mark", "mcp__email__email_batch_label",
+      "mcp__email__email_report_spam", "mcp__email__email_batch_report_spam",
+      "mcp__email__email_create_block_rule", "mcp__email__email_delete_block_rule",
+      "mcp__email__email_create_forward_rule", "mcp__email__email_delete_forward_rule"
+    ]
+  }
+}
+```
+
+The names assume the server is registered as `email`. Remove lines from the list as you start trusting the assistant with more. On Gmail, the wizard's **Restricted** scope additionally rules out permanent deletion at Google's end (it still allows sending).
+
+## Demo
+
+[![The email-mcp demo: an assistant archives 312 newsletters in one call across Gmail, Outlook, iCloud and IMAP](assets/demo-inbox-cleanup.png)](https://email.lumitra.co/demo/)
+
+[**email.lumitra.co/demo**](https://email.lumitra.co/demo/) walks through a working session on an invented inbox (every address is on an `example` domain): finding which messages need a reply across four accounts, archiving 312 newsletters in one call, and three standing block rules for senders you never open, with each tool call shown as it happens.
+
+A typical exchange, with invented data:
+
+> **You:** Archive every newsletter older than a week, and block the three senders I never open.
+>
+> **Assistant:** *(calls `email_search`, then `email_batch_move` with 312 ids, then `email_create_block_rule` three times)* Moved 312 messages to Archive in one call; your inbox is at 936. Three standing rules created for digest@news.example.com, hello@offers.example.org and weekly@updates.example.net, so their mail no longer reaches the inbox; each rule can be listed or deleted later.
+
+### Using `npx` with the setup command
+
+`npx -y @marlinjai/email-mcp@latest setup` and `npx -y -p @marlinjai/email-mcp@latest email-mcp-setup` both start the wizard. Do not run `npx email-mcp-setup` without `-p`: the package declares two programs (`email-mcp`, the server, and `email-mcp-setup`, the wizard), and without `-p` npx starts the server and passes the name on as an ignored argument. The server then waits for MCP input on stdin and prints nothing, which looks exactly like a hang.
+
+After each account the wizard asks whether to add another, so Gmail, Outlook and iCloud can be set up in one go.
 
 ## Provider Setup Guides
 
@@ -160,7 +205,7 @@ Replies stay in their thread: `email_reply` sends inside the original conversati
   "mcpServers": {
     "email": {
       "command": "npx",
-      "args": ["@marlinjai/email-mcp"],
+      "args": ["-y", "@marlinjai/email-mcp@latest"],
       "env": { "EMAIL_MCP_ATTACHMENTS_DIR": "~/Documents/email-outbox" }
     }
   }
@@ -231,7 +276,7 @@ Gmail and Outlook only. iCloud and generic IMAP have no server-side rule mechani
   "mcpServers": {
     "email": {
       "command": "npx",
-      "args": ["@marlinjai/email-mcp"],
+      "args": ["-y", "@marlinjai/email-mcp@latest"],
       "env": { "EMAIL_MCP_FORWARD_ALLOWLIST": "expenses@example.com" }
     }
   }
@@ -240,22 +285,9 @@ Gmail and Outlook only. iCloud and generic IMAP have no server-side rule mechani
 
 On Gmail the target must also be a forwarding address of the account: add it once under Gmail Settings, "Forwarding and POP/IMAP", "Add a forwarding address", and confirm the email Google sends to it. Outlook needs no such step, which is why the allowlist exists. Outlook accounts authenticated before the block-rule tools existed need to re-run the setup wizard once, as for those tools.
 
-## Usage with Claude Code
+## More things to ask
 
-Add the following to your `.mcp.json` file (project-level or global `~/.claude/.mcp.json`):
-
-```json
-{
-  "mcpServers": {
-    "email": {
-      "command": "npx",
-      "args": ["@marlinjai/email-mcp"]
-    }
-  }
-}
-```
-
-Once configured, you can ask Claude to interact with your email:
+Once connected (see [Try it in five minutes](#try-it-in-five-minutes)), ask in plain words:
 
 - "Check my inbox for unread messages"
 - "Search for emails from alice@example.com in the last week"
@@ -267,23 +299,24 @@ Once configured, you can ask Claude to interact with your email:
 ## Development
 
 ```bash
-# Install dependencies
-pnpm install
+# Install dependencies (the repository uses npm and package-lock.json)
+npm ci
 
 # Build the project
-pnpm build
+npm run build
 
 # Run in development mode (watch for changes)
-pnpm dev
+npm run dev
 
-# Run tests
-pnpm test
+# Typecheck and run the tests (what continuous integration runs)
+npm run typecheck
+npm test
 
 # Run tests in watch mode
-pnpm test:watch
+npm run test:watch
 
 # Run integration tests (requires real email accounts)
-pnpm test:integration
+npm run test:integration
 ```
 
 ## Credential Storage
