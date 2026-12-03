@@ -319,6 +319,13 @@ npm run test:watch
 npm run test:integration
 ```
 
+To replay the README's install and read-only examples, run
+`scripts/verify-readme-examples.sh` (add `--local` to test this checkout, `--with-claude`
+to include the Claude Code read-only check). It only ever starts the server on an empty,
+temporary home folder and stops if that server can see any account, so it cannot reach a
+real mailbox. Check examples this way, never through an MCP client configured with your
+own accounts.
+
 ## Credential Storage
 
 Account credentials are encrypted at rest with AES-256-GCM in `~/.email-mcp/credentials.enc`.
