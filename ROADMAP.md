@@ -136,6 +136,14 @@ an open line on a finished plan, or a live plan indexed nowhere. Rule and gramma
 - [ ] Marlin: open the scroll-driven demo at https://email.lumitra.co/demo/ on a real iPhone once
       and check touch scrolling through the pinned acts, the top tab strip, the tool rail and the
       copy buttons; only verified in headless Chrome so far (2026-11-22)
+- [ ] Organic visibility and adoption measurement ([plan](docs/plans/2026-12-03-organic-visibility.md)):
+      README opening, ten GitHub topics, the 1280 x 640 social preview and the homepage link
+      are done (2026-12-03). Open, each published only on Marlin's go: update the official MCP
+      Registry entry (still at 1.2.3, npm is at 1.11.0) and publish to it from the release
+      workflow; the missing listings (Smithery, PulseMCP, two awesome lists); the r/mcp,
+      r/ClaudeAI and Show HN posts and one article, drafts in `docs/adoption/materials.md`.
+      Run `scripts/adoption-snapshot.sh --append` every two weeks, next on 2026-12-17
+      (2026-12-03)
 - [ ] Triage two GitHub issues that have no reply yet. #43, opened 2026-10-04 by an outside
       user: a feature request for a remote, hosted transport (Streamable HTTP, the network
       transport of the Model Context Protocol, MCP) so that hosted MCP clients such as ChatGPT
