@@ -146,15 +146,10 @@ an open line on a finished plan, or a live plan indexed nowhere. Rule and gramma
       (2026-12-04)
 - [x] Funding bar token: the daily site deploy failed from 2026-11-03 to 2026-12-03 because
       `GH_SPONSORS_TOKEN` answered HTTP 401. A new classic token of Marlin's account (scope
-      `read:user`, expires 2027-12-04) was minted on 2026-12-04 and stored in the repository
-      secret and in the Infisical Dotfiles project (env dev, path `/email-mcp`) without the
+      `read:user`, no expiration date, so a lapse cannot break the deploy again) was minted
+      on 2026-12-04 and stored in the repository secret and in the Infisical Dotfiles project (env dev, path `/email-mcp`) without the
       value being printed; both answer HTTP 200, and "Deploy site to Cloudflare Pages" run
       47326086807 is green again (2026-12-04)
-- [ ] Renew the funding bar token `GH_SPONSORS_TOKEN` before it expires on 2027-12-04: mint a
-      new classic token (scope `read:user`), store it in the repository secret and in the
-      Infisical Dotfiles project (env dev, path `/email-mcp`) without printing it, and check that
-      "Deploy site to Cloudflare Pages" stays green; otherwise the daily deploy fails with
-      HTTP 401 again and the funding bar keeps stale numbers (2026-12-04)
 - [ ] Triage two GitHub issues that have no reply yet. #43, opened 2026-10-04 by an outside
       user: a feature request for a remote, hosted transport (Streamable HTTP, the network
       transport of the Model Context Protocol, MCP) so that hosted MCP clients such as ChatGPT
