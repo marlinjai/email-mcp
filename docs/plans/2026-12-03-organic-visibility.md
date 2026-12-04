@@ -42,7 +42,7 @@ Listings as found on 2026-12-03:
 
 | Place | State |
 |---|---|
-| Official MCP Registry (`io.github.marlinjai/email-mcp`) | Listed, but at **1.2.3**; npm is at 1.11.0, nine minor versions ahead |
+| Official MCP Registry (`io.github.marlinjai/email-mcp`) | Listed, but at **1.2.3**; npm is at 1.11.0, nine minor versions ahead (updated to 1.11.0 on 2026-12-04) |
 | punkpeye/awesome-mcp-servers (the largest list) | Listed, accurate one-line entry |
 | Glama (glama.ai/mcp/servers) | Listed |
 | mcp.so | A page for email-mcp exists |
@@ -112,3 +112,7 @@ his explicit go, one item at a time. The ready-to-use texts are in
 ## Results
 
 - 2026-12-03: baseline taken, README, topics and social preview shipped.
+- 2026-12-04: step 1 done. The MCP Registry lists 1.11.0 as the latest version (it said
+  1.2.3), and `.github/workflows/publish.yml` publishes to it after every npm release,
+  signed in through GitHub's OIDC login; `tests/server-json.test.ts` keeps `server.json`
+  on the same version as `package.json`.

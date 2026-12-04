@@ -138,12 +138,12 @@ an open line on a finished plan, or a live plan indexed nowhere. Rule and gramma
       copy buttons; only verified in headless Chrome so far (2026-11-22)
 - [ ] Organic visibility and adoption measurement ([plan](docs/plans/2026-12-03-organic-visibility.md)):
       README opening, ten GitHub topics, the 1280 x 640 social preview and the homepage link
-      are done (2026-12-03). Open, each published only on Marlin's go: update the official MCP
-      Registry entry (still at 1.2.3, npm is at 1.11.0) and publish to it from the release
-      workflow; the missing listings (Smithery, PulseMCP, two awesome lists); the r/mcp,
+      are done (2026-12-03). The official MCP Registry entry was updated to 1.11.0 on
+      2026-12-04, and the release workflow now publishes every new version there. Open, each
+      published only on Marlin's go: the missing listings (Smithery, PulseMCP, two awesome lists); the r/mcp,
       r/ClaudeAI and Show HN posts and one article, drafts in `docs/adoption/materials.md`.
       Run `scripts/adoption-snapshot.sh --append` every two weeks, next on 2026-12-17
-      (2026-12-03)
+      (2026-12-04)
 - [ ] Funding bar token: the daily site deploy has failed since 2026-11-03 (last green run
       2026-11-02) because `GH_SPONSORS_TOKEN` (classic personal access token of Marlin's
       account, scope `read:user`) answers HTTP 401, so the homepage keeps the last known

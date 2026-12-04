@@ -1,4 +1,4 @@
-name: Publish to npm
+name: Publish to npm and the MCP Registry
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  id-token: write # required for npm Trusted Publishing (OIDC) — no NPM_TOKEN needed
+  id-token: write # npm Trusted Publishing and the MCP Registry login, both through OpenID Connect (OIDC): no stored token
   contents: read
 
 jobs:
@@ -23,3 +23,25 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm publish --access public
+
+      # The official MCP Registry (registry.modelcontextprotocol.io) feeds the server
+      # pickers of MCP clients. It checks that the npm package it points at exists and
+      # names this server in package.json "mcpName", so it runs after npm publish.
+      # tests/server-json.test.ts keeps server.json's versions equal to package.json's.
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" \
+            | tar xz mcp-publisher
+      - name: Wait until npm serves the new version
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          for attempt in $(seq 1 30); do
+            if [ "$(npm view "@marlinjai/email-mcp@$version" version 2>/dev/null)" = "$version" ]; then exit 0; fi
+            sleep 10
+          done
+          echo "npm does not serve @marlinjai/email-mcp@$version after 5 minutes" >&2
+          exit 1
+      - name: Publish to the MCP Registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
