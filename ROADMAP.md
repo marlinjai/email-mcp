@@ -144,13 +144,12 @@ an open line on a finished plan, or a live plan indexed nowhere. Rule and gramma
       r/ClaudeAI and Show HN posts and one article, drafts in `docs/adoption/materials.md`.
       Run `scripts/adoption-snapshot.sh --append` every two weeks, next on 2026-12-17
       (2026-12-04)
-- [ ] Funding bar token: the daily site deploy has failed since 2026-11-03 (last green run
-      2026-11-02) because `GH_SPONSORS_TOKEN` (classic personal access token of Marlin's
-      account, scope `read:user`) answers HTTP 401, so the homepage keeps the last known
-      amount. The site itself still deploys; the red run after #56 is this same failure, not
-      a regression (land-pr's tracking pull request #58 was closed for that reason). Marlin mints a new token, replaces the value in the Infisical
-      Dotfiles project (env dev, path `/email-mcp`), copies it to the repository secret, and
-      re-runs "Deploy site to Cloudflare Pages" (2026-12-03)
+- [x] Funding bar token: the daily site deploy failed from 2026-11-03 to 2026-12-03 because
+      `GH_SPONSORS_TOKEN` answered HTTP 401. A new classic token of Marlin's account (scope
+      `read:user`, expires 2027-12-04) was minted on 2026-12-04 and stored in the repository
+      secret and in the Infisical Dotfiles project (env dev, path `/email-mcp`) without the
+      value being printed; both answer HTTP 200, and "Deploy site to Cloudflare Pages" run
+      47326086807 is green again. Renew before 2027-12-04 (2026-12-04)
 - [ ] Triage two GitHub issues that have no reply yet. #43, opened 2026-10-04 by an outside
       user: a feature request for a remote, hosted transport (Streamable HTTP, the network
       transport of the Model Context Protocol, MCP) so that hosted MCP clients such as ChatGPT
