@@ -1,3 +1,4 @@
+<!-- aos:generated sha256=944d347c1d6f50f36299f19e325480445b509e39daed24463d1276c2bdf78b8d: this file is written by the Agentic OS (os.lumitra.co), do not edit it by hand. Use `aos roadmap` or os.lumitra.co. -->
 # Roadmap
 
 **This file is the only index of open work in this repo.** Every open item has exactly one home:
@@ -9,10 +10,6 @@ an open line on a finished plan, or a live plan indexed nowhere. Rule and gramma
 
 ## Leftovers (clear, do not carry)
 
-- [x] 1.8.1 released on 2026-09-27 (MIME fix from #27, the shared MIME builder that keeps HTML
-      bodies intact): tag v1.8.1 published through the npm workflow, npm latest is 1.8.1, and a
-      real draft created through the 1.8.1 server in Gmail opened in the rich editor with the
-      bold word and the link intact (no "Plain text mode"); the test draft was discarded (2026-09-27)
 - [ ] Forwarding rules ([plan](docs/plans/2026-10-02-forward-rules.md)): the three tools
       (`email_create_forward_rule`, `email_list_forward_rules`, `email_delete_forward_rule`)
       and the `EMAIL_MCP_FORWARD_ALLOWLIST` guard are built and tested against mocks, and
@@ -25,7 +22,7 @@ an open line on a finished plan, or a live plan indexed nowhere. Rule and gramma
       real Gmail and a real Outlook account (create, list, see the rule in the provider's
       settings, delete); the first Gmail run is the Anthropic invoice rule. Google was told
       about the new use of `gmail.settings.basic` in the reply Marlin sent on the
-      verification thread on 2026-10-03 (2026-11-08)
+      verification thread on 2026-10-03 (2026-11-08) <!-- aos:LUM-511 -->
 - [ ] Outgoing attachments (pull request #20 by @jonboy648, reworked onto main): the five
       sending tools take an `attachments` input (a file from the folder named in
       `EMAIL_MCP_ATTACHMENTS_DIR`, off when unset, or base64 content with a filename), capped at
@@ -41,16 +38,7 @@ an open line on a finished plan, or a live plan indexed nowhere. Rule and gramma
       and opt-in forwarding of the original attachments; the live test per provider also
       covers a threaded reply and a reply draft. Released as 1.10.0 on 2026-10-03, and
       `EMAIL_MCP_ATTACHMENTS_DIR` is set to `~/Documents/email-outbox` in the Infisical Dotfiles
-      project for Marlin's own use (2026-11-18)
-- [x] Account signatures and a named From ([plan](docs/plans/2026-10-29-gmail-signature.md)):
-      the five sending tools add the Gmail send-as signature (opt out with
-      `signature: false`) and From carries the display name. Live-checked on
-      founder@marlinjai.com on 2026-10-29 (gold signature added once, no stacking on update,
-      opt-out honoured, test drafts deleted). Released as 1.11.0 on
-      2026-10-29 (pull request #47, tag v1.11.0, npm publish through the workflow, GitHub
-      release). npm latest is 1.11.0. founder@'s send-as display name set to "Marlin Jai Pohl" on
-      Marlin's word; a test draft then read From: "Marlin Jai Pohl" <founder@marlinjai.com>
-      with the signature added, and was deleted (2026-10-29)
+      project for Marlin's own use (2026-11-18) <!-- aos:LUM-512 -->
 - [ ] Google OAuth (Open Authorization) verification for the Gmail integration: one gate
       left, the security assessment. Marlin's reply of 2026-09-27 (new demo video
       https://youtu.be/L7g0q9khjA0, privacy policy section on how sensitive data is protected)
@@ -116,26 +104,10 @@ an open line on a finished plan, or a live plan indexed nowhere. Rule and gramma
       tests, and a privacy policy section on script-driven use. Declined on the same day: #23
       (`email-mcp-digest`), a personal workflow that belongs in its own package; that would
       need email-mcp to be usable as a library, which is an idea, not a commitment
-      (2026-11-08)
-- [x] Credential hardening, pull request #15: the Outlook token cache is now encrypted
-      (`msal-cache.enc`, same AES-256-GCM scheme and key as credentials.enc, plaintext caches
-      migrated without signing anyone out); `email_remove_account` revokes the Google grant and
-      clears the Outlook cache entry, reporting what it could not do; the OAuth callback
-      listener binds only the loopback addresses; saved attachments are owner-only (2026-09-18)
-- [x] 1.8.0 verified against the real providers on 2026-09-27: the first Outlook call under
-      1.8.0 turned `msal-cache.json` into the encrypted `msal-cache.enc` (owner-only) and Outlook
-      kept working; `email_remove_account` on the Gmail account returned "Google revoked the
-      grant"; the Gmail re-add through the setup wizard (recorded in the verification video)
-      went through the loopback-only listener and connected (2026-09-27)
-- [x] Marlin sent both Gmail replies ("Re: Anfrage zum Email MCP", "Re: email-mcp OAuth access")
-      on 2026-09-06; the line saying they sat unsent was stale (2026-09-18)
-- [x] Real Outlook re-auth on 1.7.2 done by Marlin on 2026-09-18 (`marlinjp@hotmail.de`):
-      Microsoft's consumer authority echoed the OAuth `state` value back on the loopback
-      redirect, the wizard accepted it and updated the existing "hotmail" account in place, and
-      Claude Code then listed all 10 folders through the reconnected server (2026-09-18)
+      (2026-11-08) <!-- aos:LUM-514 -->
 - [ ] Marlin: open the scroll-driven demo at https://email.lumitra.co/demo/ on a real iPhone once
       and check touch scrolling through the pinned acts, the top tab strip, the tool rail and the
-      copy buttons; only verified in headless Chrome so far (2026-11-22)
+      copy buttons; only verified in headless Chrome so far (2026-11-22) <!-- aos:LUM-519 -->
 - [ ] Organic visibility and adoption measurement ([plan](docs/plans/2026-12-03-organic-visibility.md)):
       README opening, ten GitHub topics, the 1280 x 640 social preview and the homepage link
       are done (2026-12-03). The official MCP Registry entry was updated to 1.11.0 on
@@ -143,13 +115,13 @@ an open line on a finished plan, or a live plan indexed nowhere. Rule and gramma
       published only on Marlin's go: the missing listings (Smithery, PulseMCP, two awesome lists); the r/mcp,
       r/ClaudeAI and Show HN posts and one article, drafts in `docs/adoption/materials.md`.
       Run `scripts/adoption-snapshot.sh --append` every two weeks, next on 2026-12-17
-      (2026-12-04)
+      (2026-12-04) <!-- aos:LUM-520 -->
 - [x] Funding bar token: the daily site deploy failed from 2026-11-03 to 2026-12-03 because
       `GH_SPONSORS_TOKEN` answered HTTP 401. A new classic token of Marlin's account (scope
       `read:user`, no expiration date, so a lapse cannot break the deploy again) was minted
       on 2026-12-04 and stored in the repository secret and in the Infisical Dotfiles project (env dev, path `/email-mcp`) without the
       value being printed; both answer HTTP 200, and "Deploy site to Cloudflare Pages" run
-      47326086807 is green again (2026-12-04)
+      47326086807 is green again (2026-12-04) <!-- aos:LUM-521 -->
 - [ ] Triage two GitHub issues that have no reply yet. #43, opened 2026-10-04 by an outside
       user: a feature request for a remote, hosted transport (Streamable HTTP, the network
       transport of the Model Context Protocol, MCP) so that hosted MCP clients such as ChatGPT
@@ -159,4 +131,4 @@ an open line on a finished plan, or a live plan indexed nowhere. Rule and gramma
       an extension to HOL Guard (their tool that asks for approval before an agent runs a
       command) so that `email_delete` needs review; the pull request would go to their
       repository, none is needed here. Draft the replies in Marlin's voice for his send; never
-      post without his go (2026-11-18)
+      post without his go (2026-11-18) <!-- aos:LUM-522 -->
