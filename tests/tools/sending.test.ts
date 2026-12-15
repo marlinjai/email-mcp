@@ -409,7 +409,7 @@ describe('Sending tools', () => {
         accountId: 'acct-1',
       });
 
-      expect(mockProvider.listDrafts).toHaveBeenCalledWith(undefined, undefined);
+      expect(mockProvider.listDrafts).toHaveBeenCalledWith(20, undefined);
     });
   });
 

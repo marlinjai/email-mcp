@@ -5,7 +5,7 @@ import type { SendEmailParams } from '../providers/provider.js';
 import type { Contact, Email } from '../models/types.js';
 import { AttachmentsSchema, assertAttachmentTotal, resolveAttachments } from './attachments.js';
 import { escapeHtml, resolveSignature, textToHtml } from './signature.js';
-import { MAX_RECIPIENTS } from './limits.js';
+import { DEFAULT_RESULT_LIMIT, MAX_RECIPIENTS } from './limits.js';
 
 const ContactSchema = z.object({
   email: z.string(),
@@ -382,13 +382,13 @@ export function registerSendingTools(server: McpServer, accountManager: AccountM
     'List email drafts',
     {
       accountId: z.string(),
-      limit: z.number().optional(),
-      offset: z.number().optional(),
+      limit: z.number().optional().describe(`Maximum number of drafts (default ${DEFAULT_RESULT_LIMIT})`),
+      offset: z.number().optional().describe('Number of drafts to skip, for paging (default 0)'),
     },
     async (args) => {
       try {
         const provider = await accountManager.getProvider(args.accountId);
-        const drafts = await provider.listDrafts(args.limit, args.offset);
+        const drafts = await provider.listDrafts(args.limit ?? DEFAULT_RESULT_LIMIT, args.offset);
         return jsonResult(drafts);
       } catch (error: any) {
         return jsonResult({ error: error.message });
