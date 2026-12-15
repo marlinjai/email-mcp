@@ -166,6 +166,35 @@ describe('AccountManager', () => {
     expect(accounts[0].connected).toBe(true);
   });
 
+  describe('addAccount when the connection fails', () => {
+    // An unknown provider makes connectAccount throw without any network call.
+    const broken = { ...icloudCreds, provider: 'pop3' } as unknown as AccountCredentials;
+
+    it('throws and leaves no account behind', async () => {
+      await expect(manager.addAccount({ ...broken, id: 'new-1' })).rejects.toThrow('Unknown provider: pop3');
+      expect(await store.list()).toEqual([]);
+    });
+
+    it('restores the previous credentials of an account that was being updated', async () => {
+      await store.save(icloudCreds);
+      await expect(manager.addAccount(broken)).rejects.toThrow('Unknown provider: pop3');
+      expect(await store.get('icloud-1')).toEqual(icloudCreds);
+    });
+  });
+
+  describe('findAccount', () => {
+    it('finds a configured mailbox by provider and address, ignoring case', async () => {
+      await store.save(icloudCreds);
+      const found = await manager.findAccount(ProviderType.ICloud, 'TEST@icloud.com');
+      expect(found).toMatchObject({ id: 'icloud-1', name: 'My iCloud', connected: false });
+    });
+
+    it('returns null for the same address under another provider', async () => {
+      await store.save(icloudCreds);
+      expect(await manager.findAccount(ProviderType.IMAP, 'test@icloud.com')).toBeNull();
+    });
+  });
+
   it('removes an account', async () => {
     await manager.addAccount(gmailCreds);
     await manager.removeAccount('gmail-1');

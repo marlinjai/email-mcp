@@ -8,6 +8,7 @@ import { OutlookAuth } from '../providers/outlook/auth.js';
 import type { AccountCredentials, ProviderTypeValue } from '../models/types.js';
 import { ProviderType } from '../models/types.js';
 import { AccountManager } from '../account-manager.js';
+import { removeAccountCommand } from './remove.js';
 import { GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, OUTLOOK_CLIENT_ID } from '../oauth-config.js';
 
 // ---------------------------------------------------------------------------
@@ -317,20 +318,9 @@ async function listAccounts(): Promise<void> {
 }
 
 async function removeAccount(id: string): Promise<void> {
-  const acct = await store.get(id);
-  if (!acct) {
-    console.error(`Account not found: ${id}`);
-    process.exit(1);
-  }
-
-  const confirm = await askConfirm(`Remove account "${acct.name}" (${acct.email})?`, false);
-
-  if (confirm) {
-    await store.remove(id);
-    console.log(`Account "${acct.name}" removed.`);
-  } else {
-    console.log('Cancelled.');
-  }
+  const { ok, lines } = await removeAccountCommand(manager, id, (q) => askConfirm(q, false));
+  for (const line of lines) (ok ? console.log : console.error)(line);
+  if (!ok) process.exitCode = 1;
 }
 
 // ---------------------------------------------------------------------------
@@ -424,5 +414,5 @@ main()
     // CLI's actual work is done — a "finished but still running" state
     // that looks exactly like the hang this file exists to fix. A CLI
     // setup tool has no reason to keep the process alive once it's done.
-    process.exit(0);
+    process.exit(process.exitCode ?? 0);
   });

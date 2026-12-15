@@ -2,7 +2,7 @@ import { z } from 'zod';
 import crypto from 'node:crypto';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { AccountManager } from '../account-manager.js';
-import type { AccountCredentials, ProviderTypeValue } from '../models/types.js';
+import type { AccountCredentials } from '../models/types.js';
 
 function jsonResult(data: unknown) {
   return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
@@ -35,7 +35,7 @@ export function registerAccountTools(server: McpServer, accountManager: AccountM
   // --- email_add_account ---
   server.tool(
     'email_add_account',
-    'Add a new IMAP or iCloud email account (Gmail and Outlook require the setup wizard for OAuth)',
+    'Add a new IMAP or iCloud email account (Gmail and Outlook require the setup wizard for OAuth). The account is saved only when the connection to its server succeeds; a mailbox that is already configured is refused',
     {
       provider: z.string().describe('Provider type: "imap" or "icloud" (Gmail/Outlook require OAuth setup wizard)'),
       name: z.string().describe('Display name for the account'),
@@ -56,6 +56,20 @@ export function registerAccountTools(server: McpServer, accountManager: AccountM
           });
         }
 
+        if (args.provider !== 'imap' && args.provider !== 'icloud') {
+          return jsonResult({
+            error: `Unknown provider "${args.provider}". This tool adds "imap" and "icloud" accounts; Gmail and Outlook are added with the setup wizard.`,
+          });
+        }
+
+        const existing = await accountManager.findAccount(args.provider, args.email);
+        if (existing) {
+          return jsonResult({
+            error: `${args.email} is already configured as account ${existing.id} ("${existing.name}"). Remove it with email_remove_account first to add it again with new settings.`,
+            accountId: existing.id,
+          });
+        }
+
         // Build password credentials with iCloud defaults if needed
         const isICloud = args.provider === 'icloud';
         const host = args.host ?? (isICloud ? ICLOUD_DEFAULTS.host : undefined);
@@ -72,7 +86,7 @@ export function registerAccountTools(server: McpServer, accountManager: AccountM
         const creds: AccountCredentials = {
           id: accountId,
           name: args.name,
-          provider: args.provider as ProviderTypeValue,
+          provider: args.provider,
           email: args.email,
           password: {
             password: args.password ?? '',

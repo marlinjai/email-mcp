@@ -38,6 +38,7 @@ describe('Account tools', () => {
     accountManager = {
       listAccounts: vi.fn(),
       addAccount: vi.fn(),
+      findAccount: vi.fn().mockResolvedValue(null),
       removeAccount: vi.fn(),
       testAccount: vi.fn(),
       getProvider: vi.fn(),
@@ -192,6 +193,40 @@ describe('Account tools', () => {
       const parsed = JSON.parse(result.content[0].text);
       expect(parsed.error).toBeDefined();
       expect(parsed.error).toContain('OAuth');
+    });
+
+    it('refuses an unknown provider without saving anything', async () => {
+      const result = await callTool(server, 'email_add_account', {
+        provider: 'pop3',
+        name: 'Old',
+        email: 'jane@example.com',
+        password: 'pass',
+        host: 'mail.example.com',
+        port: 995,
+      });
+
+      const parsed = JSON.parse(result.content[0].text);
+      expect(parsed.error).toContain('Unknown provider "pop3"');
+      expect(accountManager.addAccount).not.toHaveBeenCalled();
+    });
+
+    it('refuses a mailbox that is already configured and names its account', async () => {
+      (accountManager.findAccount as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 'icloud-1', name: 'Private', provider: 'icloud', email: 'jane@example.com', connected: false,
+      });
+
+      const result = await callTool(server, 'email_add_account', {
+        provider: 'icloud',
+        name: 'Again',
+        email: 'jane@example.com',
+        password: 'app-password',
+      });
+
+      const parsed = JSON.parse(result.content[0].text);
+      expect(parsed.accountId).toBe('icloud-1');
+      expect(parsed.error).toContain('already configured');
+      expect(accountManager.findAccount).toHaveBeenCalledWith('icloud', 'jane@example.com');
+      expect(accountManager.addAccount).not.toHaveBeenCalled();
     });
 
     it('returns error when addAccount fails', async () => {
