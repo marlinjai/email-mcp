@@ -995,6 +995,18 @@ describe('GmailAdapter', () => {
       const drafts = await adapter.listDrafts();
       expect(drafts).toHaveLength(1);
     });
+
+    it('honours offset by paging through the draft ids', async () => {
+      mockDraftsList
+        .mockResolvedValueOnce({ data: { drafts: [{ id: 'd1' }, { id: 'd2' }], nextPageToken: 'p2' } })
+        .mockResolvedValueOnce({ data: { drafts: [{ id: 'd3' }, { id: 'd4' }] } });
+      mockDraftsGet.mockClear();
+
+      await adapter.listDrafts(2, 2);
+
+      expect(mockDraftsList).toHaveBeenLastCalledWith(expect.objectContaining({ pageToken: 'p2' }));
+      expect(mockDraftsGet.mock.calls.map((c: any[]) => c[0].id)).toEqual(['d3', 'd4']);
+    });
   });
 
   describe('moveEmail', () => {
