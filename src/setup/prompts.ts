@@ -54,6 +54,13 @@ export function createPrompts(input: RawInput, output: Writable): Prompts {
       if (next) next.resolve(line);
       else queued.push(line);
     });
+    // Ctrl-C at a line prompt cancels the wizard, as it does at the password
+    // prompt; without a listener readline would close, which reads as the
+    // input having ended.
+    created.on('SIGINT', () => {
+      output.write('\n');
+      process.exit(130);
+    });
     created.on('close', () => {
       // A close we asked for (password raw mode, or the end of the wizard)
       // is not the end of the input.
@@ -182,14 +189,19 @@ export function createPrompts(input: RawInput, output: Writable): Prompts {
       };
 
       const onData = (chunk: string) => {
-        for (const char of chunk) {
+        for (const [index, char] of [...chunk].entries()) {
           switch (char) {
             case '\n':
             case '\r':
-            case CTRL_D:
+            case CTRL_D: {
               finish();
+              // Whatever was typed or pasted after the Enter answers the next
+              // questions: hand it back to the input for the line interface.
+              const rest = [...chunk].slice(index + 1).join('').replace(/^\n/, '');
+              if (rest) input.unshift(rest);
               resolve(value);
               return;
+            }
             case CTRL_C:
               finish();
               process.exit(130);

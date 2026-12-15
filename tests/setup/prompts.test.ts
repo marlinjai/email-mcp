@@ -56,6 +56,18 @@ describe('wizard prompts', () => {
     expect(written()).not.toContain('secret');
   });
 
+  it('keeps answers typed after the password in the same chunk for the next questions', async () => {
+    const { input, output } = streams();
+    input.setRawMode = () => {};
+    const p = createPrompts(input, output);
+    const answer = p.askPassword('Password:');
+    input.write('pw\r\nn\rWork\r');
+    expect(await answer).toBe('pw');
+    expect(await p.askConfirm('Configure SMTP?')).toBe(false);
+    expect(await p.askText('Account name:')).toBe('Work');
+    p.close();
+  });
+
   it('handles backspace inside a raw-mode chunk', async () => {
     const { input, output } = streams();
     input.setRawMode = () => {};
