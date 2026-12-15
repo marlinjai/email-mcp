@@ -19,9 +19,13 @@ function jsonResult(data: unknown) {
 // "write anywhere under this one directory" — the downloads dir is still
 // yours to manage, but a malicious outputPath can't reach ~/.ssh or /etc.
 function getDownloadsBaseDir(): string {
-  return path.resolve(
-    process.env.EMAIL_MCP_DOWNLOADS_DIR || path.join(os.homedir(), '.email-mcp', 'downloads'),
-  );
+  const raw = (process.env.EMAIL_MCP_DOWNLOADS_DIR || '').trim();
+  if (!raw) return path.join(os.homedir(), '.email-mcp', 'downloads');
+  // MCP clients start the server without a shell, so a leading ~ in the
+  // configured value is expanded here (as EMAIL_MCP_ATTACHMENTS_DIR is),
+  // instead of becoming a folder named "~" in the client's working directory.
+  const expanded = raw === '~' || raw.startsWith('~/') ? path.join(os.homedir(), raw.slice(1)) : raw;
+  return path.resolve(expanded);
 }
 
 function resolveDownloadPath(outputPath: string): string {
