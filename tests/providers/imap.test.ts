@@ -303,15 +303,34 @@ describe('ImapAdapter search and getEmail', () => {
     expect(results).toHaveLength(2);
   });
 
+  it('takes the newest matches first and returns them newest first', async () => {
+    mockSearchResult = [1, 2, 3, 4, 5];
+    // The server answers FETCH in ascending order.
+    mockFetchMessages = [createMockMessage(4), createMockMessage(5)];
+    const results = await adapter.search({ folder: 'INBOX', limit: 2 });
+    const client = (adapter as any).client;
+    expect(client.fetchAll.mock.calls[0][0]).toBe('5,4');
+    expect(results.map((e: any) => e.id)).toEqual(['5', '4']);
+  });
+
+  it('pages back in time with offset', async () => {
+    mockSearchResult = [1, 2, 3, 4, 5];
+    mockFetchMessages = [createMockMessage(2), createMockMessage(3)];
+    await adapter.search({ folder: 'INBOX', limit: 2, offset: 2 });
+    const client = (adapter as any).client;
+    expect(client.fetchAll.mock.calls[0][0]).toBe('3,2');
+  });
+
   it('applies offset', async () => {
     mockSearchResult = [1, 2, 3, 4, 5];
+    // Newest first: skipping 2 leaves UIDs 3, 2 and 1.
     mockFetchMessages = [
+      createMockMessage(1, { text: 'uid-1 body' }),
+      createMockMessage(2, { text: 'uid-2 body' }),
       createMockMessage(3, { text: 'uid-3 body' }),
-      createMockMessage(4, { text: 'uid-4 body' }),
-      createMockMessage(5, { text: 'uid-5 body' }),
     ];
     const results = await adapter.search({ folder: 'INBOX', offset: 2, returnBody: true });
-    expect(results).toHaveLength(3);
+    expect(results.map((e: any) => e.id)).toEqual(['3', '2', '1']);
   });
 
   it('applies limit and offset together', async () => {

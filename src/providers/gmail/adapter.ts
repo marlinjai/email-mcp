@@ -322,15 +322,27 @@ export class GmailAdapter implements EmailProvider {
     return fromAddress(this.email, displayName, this.accountName);
   }
 
-  async listDrafts(limit?: number, _offset?: number): Promise<Email[]> {
+  async listDrafts(limit?: number, offset?: number): Promise<Email[]> {
     const gmail = this.ensureConnected();
+    const wanted = limit || 20;
+    const skip = offset || 0;
+    const needed = skip + wanted;
 
-    const res = await gmail.users.drafts.list({
-      userId: 'me',
-      maxResults: limit || 20,
-    });
+    // Like search: drafts.list pages with an opaque pageToken, so collect the
+    // ids up to offset + limit, then fetch only the requested window.
+    const ids: string[] = [];
+    let pageToken: string | undefined;
+    do {
+      const params: any = { userId: 'me', maxResults: Math.min(500, needed - ids.length) };
+      if (pageToken) params.pageToken = pageToken;
+      const res = await gmail.users.drafts.list(params);
+      for (const draft of res.data.drafts || []) {
+        if (draft.id) ids.push(draft.id);
+      }
+      pageToken = res.data.nextPageToken || undefined;
+    } while (pageToken && ids.length < needed);
 
-    const drafts = res.data.drafts || [];
+    const drafts = ids.slice(skip, needed).map((id) => ({ id }));
     const emails: Email[] = [];
 
     for (const draft of drafts) {

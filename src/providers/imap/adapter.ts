@@ -328,14 +328,22 @@ export class ImapAdapter implements EmailProvider {
         }
       }
 
+      // UID SEARCH answers in ascending UID order, which is oldest first. The
+      // window is taken newest first, like Gmail and Outlook, so `limit` gives
+      // the most recent matches and `offset` pages back in time.
+      const newestFirst = [...allUids].sort((a, b) => b - a);
       const offset = query.offset || 0;
       const slicedUids = query.limit
-        ? allUids.slice(offset, offset + query.limit)
-        : allUids.slice(offset);
+        ? newestFirst.slice(offset, offset + query.limit)
+        : newestFirst.slice(offset);
 
       if (slicedUids.length === 0) return [];
 
-      return await this.fetchEmails(client, slicedUids, folder, query.returnBody);
+      // FETCH returns messages in the server's order; put them back in the
+      // window's order.
+      const emails = await this.fetchEmails(client, slicedUids, folder, query.returnBody);
+      const rank = new Map(slicedUids.map((uid, i) => [String(uid), i]));
+      return emails.sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
     } catch (error: any) {
       throw formatImapError(error, `Search failed in folder "${folder}"`);
     } finally {
