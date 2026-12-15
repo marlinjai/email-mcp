@@ -330,6 +330,26 @@ describe('Reading tools', () => {
       expect(hasRegisteredTool(server, 'email_save_attachment')).toBe(true);
     });
 
+    it('expands a leading ~ in EMAIL_MCP_DOWNLOADS_DIR to the home folder', async () => {
+      const homedir = vi.spyOn(os, 'homedir').mockReturnValue(tmpDir);
+      vi.stubEnv('EMAIL_MCP_DOWNLOADS_DIR', '~/mail-downloads');
+
+      let result;
+      try {
+        result = await callTool(server, 'email_save_attachment', {
+          accountId: 'acct-1',
+          emailId: 'msg-1',
+          attachmentId: 'att-1',
+          outputPath: 'document.pdf',
+        });
+      } finally {
+        homedir.mockRestore();
+      }
+
+      expect(JSON.parse(result.content[0].text).path).toBe(path.join(tmpDir, 'mail-downloads', 'document.pdf'));
+      expect(fs.existsSync(path.join(tmpDir, 'mail-downloads', 'document.pdf'))).toBe(true);
+    });
+
     it('writes the attachment to disk under the downloads dir and returns metadata only', async () => {
       const result = await callTool(server, 'email_save_attachment', {
         accountId: 'acct-1',
