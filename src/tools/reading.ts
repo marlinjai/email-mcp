@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { AccountManager } from '../account-manager.js';
 import type { SearchQuery, Email } from '../models/types.js';
+import { DEFAULT_RESULT_LIMIT } from './limits.js';
 
 function jsonResult(data: unknown) {
   return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
@@ -72,13 +73,13 @@ export function registerReadingTools(server: McpServer, accountManager: AccountM
       to: z.string().optional(),
       subject: z.string().optional(),
       body: z.string().optional(),
-      since: z.string().optional(),
-      before: z.string().optional(),
+      since: z.string().optional().describe('Only mail from this date on, as an ISO date such as 2026-12-01'),
+      before: z.string().optional().describe('Only mail before this date, as an ISO date such as 2026-12-31'),
       unreadOnly: z.boolean().optional(),
       starredOnly: z.boolean().optional(),
       hasAttachment: z.boolean().optional(),
-      limit: z.number().optional(),
-      offset: z.number().optional(),
+      limit: z.number().optional().describe(`Maximum number of results (default ${DEFAULT_RESULT_LIMIT})`),
+      offset: z.number().optional().describe('Number of results to skip, for paging (default 0)'),
       returnBody: z.boolean().optional().describe('Include full email body in results (default: false). Set to true only when you need the full content.'),
     },
     async (args) => {
@@ -96,7 +97,7 @@ export function registerReadingTools(server: McpServer, accountManager: AccountM
         if (args.unreadOnly !== undefined) query.unreadOnly = args.unreadOnly;
         if (args.starredOnly !== undefined) query.starredOnly = args.starredOnly;
         if (args.hasAttachment !== undefined) query.hasAttachment = args.hasAttachment;
-        if (args.limit !== undefined) query.limit = args.limit;
+        query.limit = args.limit ?? DEFAULT_RESULT_LIMIT;
         if (args.offset !== undefined) query.offset = args.offset;
         if (args.returnBody !== undefined) query.returnBody = args.returnBody;
 
@@ -181,7 +182,7 @@ export function registerReadingTools(server: McpServer, accountManager: AccountM
   // --- email_save_attachment ---
   server.tool(
     'email_save_attachment',
-    `Download an email attachment and save it directly to disk, returning metadata only (no base64 in the response) — avoids paying the token cost of round-tripping large attachments through the calling model. outputPath is relative to a fixed downloads directory (${getDownloadsBaseDir()}, override with EMAIL_MCP_DOWNLOADS_DIR) and cannot escape it.`,
+    `Download an email attachment and save it directly to disk, returning metadata only (no base64 in the response), which avoids paying the token cost of round-tripping large attachments through the calling model. outputPath is relative to a fixed downloads directory (${getDownloadsBaseDir()}, override with EMAIL_MCP_DOWNLOADS_DIR) and cannot escape it.`,
     {
       accountId: z.string(),
       emailId: z.string(),

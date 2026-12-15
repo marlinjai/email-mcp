@@ -15,7 +15,7 @@ export function registerModerationTools(server: McpServer, accountManager: Accou
   // --- email_report_spam ---
   server.tool(
     'email_report_spam',
-    'Report an email as spam/junk, training the provider\'s own spam filter (the same signal the "Report Junk" button sends in Gmail/Outlook). This is different from email_delete, which removes the message but teaches the filter nothing. Not an abuse report to the provider\'s security team — it only trains this account\'s filter.',
+    'Report an email as spam/junk. Gmail: applies the SPAM label and removes it from the inbox, the change Gmail\'s own "Report spam" button makes, which Gmail\'s filter learns from. Outlook: moves it to the Junk Email folder. iCloud and IMAP: moves it to the account\'s Junk folder. Unlike email_delete the message is kept, in the junk folder. Not an abuse report to the provider\'s security team.',
     {
       accountId: z.string(),
       emailId: z.string(),
@@ -70,15 +70,15 @@ export function registerModerationTools(server: McpServer, accountManager: Accou
   // --- email_create_block_rule ---
   server.tool(
     'email_create_block_rule',
-    'Create a standing rule that intercepts future mail matching a pattern, before it reaches the inbox. Use headerContains (e.g. matching a Reply-To domain) to block a spam template family whose visible "From" domain rotates — matching the rotating domain directly stops working within days. Not supported on iCloud/generic IMAP (no standard server-side rule mechanism exists across IMAP servers). Outlook requires the MailboxSettings.ReadWrite scope — accounts authenticated before this tool existed need to re-run the setup wizard once to re-consent.',
+    'Create a standing rule that intercepts future mail matching a pattern, before it reaches the inbox. Use headerContains (e.g. matching a Reply-To domain) to block a spam template family whose visible "From" domain rotates, because matching the rotating domain directly stops working within days. Not supported on iCloud/generic IMAP (no standard server-side rule mechanism exists across IMAP servers). Outlook requires the MailboxSettings.ReadWrite scope: accounts authenticated before this tool existed need to re-run the setup wizard once to re-consent.',
     {
       accountId: z.string(),
       matchType: z.enum(BLOCK_RULE_MATCH_TYPES).describe(
-        'senderDomain/senderAddress: match the From address. subjectContains: match the subject. headerContains: match any header\'s raw content — the right choice for a stable element (e.g. a Reply-To domain) when the From domain rotates.',
+        'senderDomain/senderAddress: match the From address. subjectContains: match the subject. headerContains: match any header\'s raw content, the right choice for a stable element (e.g. a Reply-To domain) when the From domain rotates.',
       ),
       value: z.string().describe('The domain, address, or text to match'),
       action: z.enum(BLOCK_RULE_ACTIONS).describe(
-        'delete: discard on arrival. moveToJunk: on Outlook, files straight to the Junk Email folder; on Gmail, skips the inbox (archives) — Gmail\'s filter API cannot proactively apply the SPAM label, only its own classifier can, so this is the closest a standing rule can actually do there.',
+        'delete: discard on arrival. moveToJunk: on Outlook, files straight to the Junk Email folder; on Gmail, skips the inbox (archives), because Gmail\'s filter API cannot proactively apply the SPAM label, only its own classifier can, so this is the closest a standing rule can actually do there.',
       ),
     },
     async (args) => {
@@ -131,7 +131,7 @@ export function registerModerationTools(server: McpServer, accountManager: Accou
   // --- email_delete_block_rule ---
   server.tool(
     'email_delete_block_rule',
-    'Delete a standing block rule — use this to undo a rule that turned out to be too broad (e.g. it blocked a domain a real correspondent also uses).',
+    'Delete a standing block rule. Use this to undo a rule that turned out to be too broad (e.g. it blocked a domain a real correspondent also uses).',
     {
       accountId: z.string(),
       ruleId: z.string(),

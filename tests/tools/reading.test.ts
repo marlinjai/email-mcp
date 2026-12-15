@@ -164,7 +164,7 @@ describe('Reading tools', () => {
         unreadOnly: true,
         starredOnly: false,
         hasAttachment: true,
-        limit: 20,
+        limit: 50,
         offset: 10,
       });
 
@@ -180,7 +180,7 @@ describe('Reading tools', () => {
         unreadOnly: true,
         starredOnly: false,
         hasAttachment: true,
-        limit: 20,
+        limit: 50,
         offset: 10,
       });
 
@@ -194,13 +194,13 @@ describe('Reading tools', () => {
         accountId: 'acct-1',
       });
 
-      expect(mockProvider.search).toHaveBeenCalledWith({});
+      expect(mockProvider.search).toHaveBeenCalledWith({ limit: 20 });
 
       const parsed = JSON.parse(result.content[0].text);
       expect(parsed).toHaveLength(2);
     });
 
-    it('passes only provided optional params', async () => {
+    it('passes only provided optional params, plus the default limit', async () => {
       await callTool(server, 'email_search', {
         accountId: 'acct-1',
         folder: 'INBOX',
@@ -210,6 +210,7 @@ describe('Reading tools', () => {
       expect(mockProvider.search).toHaveBeenCalledWith({
         folder: 'INBOX',
         unreadOnly: true,
+        limit: 20,
       });
     });
   });
