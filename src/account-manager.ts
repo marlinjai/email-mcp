@@ -113,9 +113,36 @@ export class AccountManager {
     this.credentials.set(accountId, creds);
   }
 
+  /**
+   * Saves the account and connects to it. When the connection fails the store
+   * is put back the way it was (the account removed, or an updated account's
+   * previous credentials restored) and the error is thrown, so a failed add
+   * never leaves an account behind that the caller was told did not work.
+   */
   async addAccount(creds: AccountCredentials): Promise<void> {
+    const previous = await this.store.get(creds.id);
     await this.store.save(creds);
-    await this.connectAccount(creds.id);
+    try {
+      await this.connectAccount(creds.id);
+    } catch (error) {
+      await this.disconnectAccount(creds.id);
+      if (previous) await this.store.save(previous);
+      else await this.store.remove(creds.id);
+      throw error;
+    }
+  }
+
+  /** The account already configured for this mailbox (provider plus address), if any. */
+  async findAccount(provider: ProviderTypeValue, email: string): Promise<Account | null> {
+    const creds = await this.store.findByProviderAndEmail(provider, email);
+    if (!creds) return null;
+    return {
+      id: creds.id,
+      name: creds.name,
+      provider: creds.provider,
+      email: creds.email,
+      connected: this.providers.has(creds.id),
+    };
   }
 
   /**
