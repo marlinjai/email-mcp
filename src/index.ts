@@ -1,4 +1,4 @@
-import { CredentialStore } from './auth/credential-store.js';
+import { CredentialStore, CredentialsDecryptError } from './auth/credential-store.js';
 import { startServer } from './server.js';
 
 async function main(): Promise<void> {
@@ -32,6 +32,8 @@ async function main(): Promise<void> {
 }
 
 main().catch((error) => {
-  console.error('Fatal error:', error);
+  // A known, explained failure prints its message; anything else keeps the stack.
+  if (error instanceof CredentialsDecryptError) console.error(error.message);
+  else console.error('Fatal error:', error);
   process.exit(1);
 });

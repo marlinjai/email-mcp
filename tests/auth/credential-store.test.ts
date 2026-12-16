@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { CredentialStore } from '../../src/auth/credential-store.js';
+import { CredentialStore, CredentialsDecryptError } from '../../src/auth/credential-store.js';
 import { ProviderType } from '../../src/models/types.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -230,7 +230,11 @@ describe('CredentialStore', () => {
 
       process.env.EMAIL_MCP_KEY = 'a-different-key';
       const s2 = new CredentialStore(testDir);
-      await expect(s2.get('wrong-1')).rejects.toThrow();
+      const before = fs.readFileSync(path.join(testDir, 'credentials.enc'), 'utf-8');
+      await expect(s2.get('wrong-1')).rejects.toBeInstanceOf(CredentialsDecryptError);
+      await expect(s2.list()).rejects.toThrow(/could not be decrypted.*EMAIL_MCP_KEY/);
+      // The unreadable file is left as it was.
+      expect(fs.readFileSync(path.join(testDir, 'credentials.enc'), 'utf-8')).toBe(before);
     });
   });
 });

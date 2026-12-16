@@ -164,6 +164,22 @@ export function decryptWithMachineKey(ciphertext: string): {
   return { plaintext, usedLegacyKey: seedUsed !== seeds[0] };
 }
 
+/**
+ * Thrown when credentials.enc exists but cannot be decrypted: it was written
+ * with a different key (another EMAIL_MCP_KEY, another computer), modified or
+ * corrupted. The file is left untouched so nothing is lost.
+ */
+export class CredentialsDecryptError extends Error {
+  constructor(filePath: string) {
+    super(
+      `The email-mcp credentials file ${filePath} could not be decrypted: it was written with a different key ` +
+        '(another EMAIL_MCP_KEY, or on another computer), or it was modified. Set EMAIL_MCP_KEY to the passphrase ' +
+        'it was written with; or move the file away and add the accounts again with email-mcp-setup.',
+    );
+    this.name = 'CredentialsDecryptError';
+  }
+}
+
 interface StoredData {
   accounts: Record<string, AccountCredentials>;
 }
@@ -184,7 +200,13 @@ export class CredentialStore {
       return { accounts: {} };
     }
     const raw = fs.readFileSync(this.filePath, 'utf-8');
-    const { plaintext, usedLegacyKey } = decryptWithMachineKey(raw);
+    let decrypted: { plaintext: string; usedLegacyKey: boolean };
+    try {
+      decrypted = decryptWithMachineKey(raw);
+    } catch {
+      throw new CredentialsDecryptError(this.filePath);
+    }
+    const { plaintext, usedLegacyKey } = decrypted;
     const data = JSON.parse(plaintext) as StoredData;
 
     // Transparently re-encrypt with the preferred seed when an older/legacy
