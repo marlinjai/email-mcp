@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-16
+
+Fixes only, found while writing the public docs on docs.lumitra.co/email-mcp. Two of them change what a call returns without new parameters: `email_search` and `email_draft_list` return 20 results when no `limit` is given, and iCloud and IMAP searches return the newest messages first.
+
 ### Fixed
 
 - **An unreadable credentials file is explained.** When `~/.email-mcp/credentials.enc` was written with a different `EMAIL_MCP_KEY` or on another computer, the server stopped with "Fatal error: Error: Unsupported state or unable to authenticate data". It now says which file could not be decrypted and what to do (set the passphrase it was written with, or move it away and add the accounts again), and leaves the file untouched.
