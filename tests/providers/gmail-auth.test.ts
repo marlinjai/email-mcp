@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { GmailAuth } from '../../src/providers/gmail/auth.js';
+import { GmailAuth, scopeModeFromEnv } from '../../src/providers/gmail/auth.js';
 
 let lastGeneratedScopes: string[] = [];
 let lastGeneratedState: string | undefined;
@@ -212,5 +212,25 @@ describe('OAuthCallbackServer', () => {
 
     const codePromise = server.waitForCode();
     await expect(codePromise).rejects.toThrow(/timeout/i);
+  });
+});
+
+describe('scopeModeFromEnv (the wizard skips its scope question when set)', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    ['restricted', 'restricted'],
+    ['full', 'full'],
+    [' Restricted ', 'restricted'],
+  ])('reads %j as %s', (value, expected) => {
+    vi.stubEnv('EMAIL_MCP_GMAIL_SCOPE', value);
+    expect(scopeModeFromEnv()).toBe(expected);
+  });
+
+  it.each([[''], ['readonly']])('returns undefined for %j, so the wizard asks', (value) => {
+    vi.stubEnv('EMAIL_MCP_GMAIL_SCOPE', value);
+    expect(scopeModeFromEnv()).toBeUndefined();
   });
 });
