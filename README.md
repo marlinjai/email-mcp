@@ -20,6 +20,8 @@
 - **Guardrails against mail that talks to your assistant.** A message can ask an assistant to attach a private file or forward your mail elsewhere. Files are only attached from one folder you name, and forwarding rules only reach addresses you allow-list, both set in the server's environment where no tool can change them.
 - **Writes like a mail client.** Replies stay in their thread, Gmail adds your signature, and From carries your display name.
 
+**Documentation:** [docs.lumitra.co/email-mcp](https://docs.lumitra.co/email-mcp/) has a quickstart, setup for every provider and MCP client, where credentials are stored, and a reference for all 36 tools with the providers each supports.
+
 ## Try it in five minutes
 
 Tested on 3 December 2026 with Node.js 22 from an empty home directory: the published package installs, starts, and lists its 36 tools to an MCP client.
@@ -186,7 +188,7 @@ npx -y -p @marlinjai/email-mcp@latest email-mcp-setup
 
 ### Sending & Drafts (6)
 
-`email_send`, `email_reply`, `email_forward`, `email_draft_create` and `email_draft_update` take an optional `attachments` list. Each entry is either `{ path }` (a file in the attachments folder, see below) or `{ content, filename }` (base64), with an optional `contentType` (inferred from the extension otherwise). The total is capped at 25 MB; Outlook accepts up to 3 MB per message through this server. On `email_draft_update` a list replaces the draft's files, an empty list removes them, and no list keeps the files the draft has.
+`email_send`, `email_reply`, `email_forward`, `email_draft_create` and `email_draft_update` take an optional `attachments` list. Each entry is either `{ path }` (a file in the attachments folder, see below) or `{ content, filename }` (base64), with an optional `contentType` (inferred from the extension otherwise). The total is capped at 25 MB; through this server Outlook accepts each file up to 3 MB and the whole message up to 4 MB once base64-encoded. On `email_draft_update` a list replaces the draft's files, an empty list removes them, and no list keeps the files the draft has.
 
 **Gmail adds your signature, like Gmail's own editor.** The Gmail API never appends one, so `email_send`, `email_reply`, `email_forward`, `email_draft_create` and `email_draft_update` read the signature of the send-as address the mail goes out from (Gmail settings, read on every call, so a changed signature applies at once) and add it in Gmail's own markup (`gmail_signature`), above any quoted history, plus a plain-text rendering in the text part. A text-only body gains an HTML part for it, as the signature's logo and links only exist as HTML. A body that already holds a signature (a `gmail_signature` block, or a `-- ` line in text) is left alone, so passing a draft's body back to `email_draft_update` never stacks a second one. `signature: false` turns it off for one call. Each of these tools returns a `signature` field saying what happened: `added`, `already_present`, `disabled`, `none_configured`, `unsupported`, or `skipped` with the reason (for example a missing permission); a failed read never blocks the mail or draft.
 
@@ -243,21 +245,21 @@ A path outside that folder is refused, as is a symbolic link that leads out of i
 | `email_batch_delete` | Delete multiple emails at once (up to 1000 for Gmail, batches of 20 for Outlook, UID ranges for IMAP) |
 | `email_batch_move` | Move multiple emails to a folder in a single call |
 | `email_batch_mark` | Mark multiple emails read/unread, starred, or flagged at once |
-| `email_batch_label` | Add or remove labels on multiple emails at once (native batch call on Gmail, one by one elsewhere) |
+| `email_batch_label` | Add or remove labels on multiple emails at once (Gmail only) |
 
-All batch tools accept a `sourceFolder` parameter for IMAP/iCloud and include a sequential fallback for maximum compatibility.
+`email_batch_delete`, `email_batch_move` and `email_batch_mark` accept a `sourceFolder` parameter for IMAP/iCloud and fall back to one call per message where a provider has no batch call.
 
 ### Spam Moderation (5)
 
 | Tool | Description |
 |------|-------------|
-| `email_report_spam` | Report an email as spam/junk, training the provider's own filter — the same signal the "Report Junk" button sends in Gmail/Outlook. This is different from `email_delete`, which removes the message but teaches the filter nothing. **Not** an abuse report to the provider's security team; it only trains this account's filter |
+| `email_report_spam` | Report an email as spam/junk. Gmail: adds the SPAM label and removes the INBOX label. Outlook: moves it to the Junk Email folder. iCloud and IMAP: moves it to the account's Junk folder. Unlike `email_delete` the message is kept. **Not** an abuse report to the provider's security team |
 | `email_batch_report_spam` | Report multiple emails as spam/junk at once |
 | `email_create_block_rule` | Create a standing rule that intercepts future mail matching a pattern (sender domain/address, subject, or arbitrary header content) and either deletes it or moves it. Use `headerContains` (e.g. a Reply-To domain) to block a spam template family whose visible "From" domain rotates — matching the rotating domain directly stops working within days. **Not supported on iCloud/generic IMAP** (no standard server-side rule mechanism exists across IMAP servers). On Outlook, `moveToJunk` files straight to the Junk Email folder and requires the `MailboxSettings.ReadWrite` scope. On Gmail, `moveToJunk` skips the inbox (archives) rather than literally filing to Spam — Gmail's filter API rejects the SPAM label on standing rules (only Gmail's own classifier can apply it; `email_report_spam` still can, since that's a direct per-message action, not a filter) — and requires the `gmail.settings.basic` scope. Accounts authenticated before these scopes existed need to re-run the setup wizard once to re-consent |
 | `email_list_block_rules` | List the standing block rules on an account, for auditing or before deleting one |
 | `email_delete_block_rule` | Delete a standing block rule — use to undo a rule that turned out too broad |
 
-Gmail and Outlook only for the rule tools; `email_report_spam`/`email_batch_report_spam` work on every provider (iCloud/IMAP fall back to a best-effort move into the account's Junk-typed folder, with no vendor ML training signal since generic IMAP has none to train).
+Gmail and Outlook only for the rule tools; `email_report_spam`/`email_batch_report_spam` work on every provider.
 
 ### Forwarding Rules (3)
 
