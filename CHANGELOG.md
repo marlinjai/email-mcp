@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.2] - 2026-12-16
+
 ### Fixed
 
 - **`EMAIL_MCP_GMAIL_SCOPE` skips the wizard's scope question, as documented.** The wizard asked every time and took the answer, so `EMAIL_MCP_GMAIL_SCOPE=restricted` with the default answer gave the Full scope. `--scope` still wins over the variable; an unrecognised value makes the wizard ask.
