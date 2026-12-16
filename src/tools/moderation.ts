@@ -78,7 +78,7 @@ export function registerModerationTools(server: McpServer, accountManager: Accou
       ),
       value: z.string().describe('The domain, address, or text to match'),
       action: z.enum(BLOCK_RULE_ACTIONS).describe(
-        'delete: discard on arrival. moveToJunk: on Outlook, files straight to the Junk Email folder; on Gmail, skips the inbox (archives), because Gmail\'s filter API cannot proactively apply the SPAM label, only its own classifier can, so this is the closest a standing rule can actually do there.',
+        'delete: moves matching mail to Trash on arrival (Deleted Items on Outlook), from where it can be restored. moveToJunk: on Outlook, files straight to the Junk Email folder; on Gmail, skips the inbox (archives), because Gmail\'s filter API cannot proactively apply the SPAM label, only its own classifier can, so this is the closest a standing rule can actually do there.',
       ),
     },
     async (args) => {
