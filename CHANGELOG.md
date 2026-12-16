@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`EMAIL_MCP_GMAIL_SCOPE` skips the wizard's scope question, as documented.** The wizard asked every time and took the answer, so `EMAIL_MCP_GMAIL_SCOPE=restricted` with the default answer gave the Full scope. `--scope` still wins over the variable; an unrecognised value makes the wizard ask.
+- **`email_add_account` describes `host` and `port` correctly.** `port` said "default: 993", but an `imap` account without a port is refused; both are now described as required for `imap`.
+
 ## [1.11.1] - 2026-12-16
 
 Fixes only, found while writing the public docs on docs.lumitra.co/email-mcp. Two of them change what a call returns without new parameters: `email_search` and `email_draft_list` return 20 results when no `limit` is given, and iCloud and IMAP searches return the newest messages first.

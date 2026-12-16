@@ -3,7 +3,7 @@ import { exec } from 'node:child_process';
 import { askText, askValidated, askConfirm, askChoice, askPassword, closePrompts } from './prompts.js';
 import { CredentialStore } from '../auth/credential-store.js';
 import { OAuthCallbackServer } from '../auth/oauth-server.js';
-import { GmailAuth, type GmailScopeMode } from '../providers/gmail/auth.js';
+import { GmailAuth, scopeModeFromEnv, type GmailScopeMode } from '../providers/gmail/auth.js';
 import { OutlookAuth } from '../providers/outlook/auth.js';
 import type { AccountCredentials, ProviderTypeValue } from '../models/types.js';
 import { ProviderType } from '../models/types.js';
@@ -91,6 +91,10 @@ async function setupGmail(scopeModeFlag?: GmailScopeMode): Promise<void> {
   console.log('A browser window will open for Google authorization.\n');
 
   let scopeMode = scopeModeFlag;
+  if (!scopeMode) {
+    scopeMode = scopeModeFromEnv();
+    if (scopeMode) console.log(`Using the ${scopeMode} Gmail scope (EMAIL_MCP_GMAIL_SCOPE).`);
+  }
   if (!scopeMode) {
     scopeMode = await askChoice<GmailScopeMode>('Gmail permission scope:', [
       {

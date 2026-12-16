@@ -29,11 +29,17 @@ const GMAIL_SCOPES: Record<GmailScopeMode, string[]> = {
   ],
 };
 
+/**
+ * The scope chosen through EMAIL_MCP_GMAIL_SCOPE ("full" or "restricted"), or
+ * undefined when it is unset or holds anything else, so the caller can ask.
+ */
+export function scopeModeFromEnv(): GmailScopeMode | undefined {
+  const value = process.env.EMAIL_MCP_GMAIL_SCOPE?.trim().toLowerCase();
+  return value === 'full' || value === 'restricted' ? value : undefined;
+}
+
 function resolveScopeMode(explicit?: GmailScopeMode): GmailScopeMode {
-  if (explicit) return explicit;
-  return process.env.EMAIL_MCP_GMAIL_SCOPE?.toLowerCase() === 'restricted'
-    ? 'restricted'
-    : 'full';
+  return explicit ?? scopeModeFromEnv() ?? 'full';
 }
 
 export const GOOGLE_REVOKE_ENDPOINT = 'https://oauth2.googleapis.com/revoke';
