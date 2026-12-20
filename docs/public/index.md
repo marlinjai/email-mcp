@@ -41,7 +41,7 @@ anchors:
 ## Start here
 
 - [Quickstart](./quickstart): add a mailbox, connect Claude Code and ask your
-  first question, in about ten minutes.
+  first question.
 - [Add your accounts](./guides/accounts): Gmail, Outlook, iCloud and IMAP, step
   by step.
 - [Connect your MCP client](./guides/clients): Claude Code, Claude Desktop,
