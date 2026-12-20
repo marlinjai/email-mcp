@@ -4,7 +4,7 @@ layout: overview
 description: An open source MCP server that lets Claude Code, Claude Desktop, Cursor and other AI assistants work in your Gmail, Outlook, iCloud and IMAP mailboxes
 order: 0
 type: documentation
-summary: email-mcp is an open source Model Context Protocol (MCP) server that gives an AI (artificial intelligence) assistant tools for your mailboxes: search, read, draft, send and clean up mail in Gmail, Outlook, iCloud and any IMAP (Internet Message Access Protocol) mailbox. It runs on your own computer and talks straight to your mail provider, with no email-mcp server in between.
+summary: email-mcp is an open source Model Context Protocol (MCP) server that gives an AI (artificial intelligence) assistant tools to search, read, draft, send and clean up mail in Gmail, Outlook, iCloud and any IMAP (Internet Message Access Protocol) mailbox. It runs on your own computer and talks straight to your mail provider, with no email-mcp server in between.
 audience: People who already work with an AI assistant and want it to handle mail, for example "find the invoice from March and save the PDF", "draft replies to the three people waiting on me", "archive every newsletter older than a week".
 features:
   - title: Four providers, one tool set
