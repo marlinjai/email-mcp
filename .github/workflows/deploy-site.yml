@@ -15,8 +15,27 @@ on:
 permissions:
   contents: read
 
+# One deploy at a time, in order; one that started is never cut off.
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
 jobs:
+  # The site goes live only after the tests of this commit passed, also on the daily
+  # run, which would otherwise publish a commit whose own deploy was stopped here.
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
   deploy:
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
