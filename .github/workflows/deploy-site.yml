@@ -15,11 +15,41 @@ on:
 permissions:
   contents: read
 
+# One deploy at a time, in order; one that started is never cut off.
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
 jobs:
-  deploy:
+  # The site goes live only after the tests of this commit passed, also on the daily
+  # run, which would otherwise publish a commit whose own deploy was stopped here.
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # An old run started again, or one that waited, must not put an older version over
+      # a newer one: deploy only when main still has the same deployed files.
+      - name: Is this still the newest version of the site?
+        id: newest
+        run: |
+          git fetch --quiet --depth=1 origin main
+          if git diff --quiet HEAD FETCH_HEAD -- site scripts/funding.mjs; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Not deployed: main has a newer version of these files, and its own run deploys it."
+          fi
       # The lumitra.co zone rewrites Cache-Control to a 4h browser TTL on the
       # custom domain, overriding site/_headers. Stamping the stylesheet URL
       # with the commit SHA makes browsers refetch it on every deploy anyway
@@ -33,6 +63,7 @@ jobs:
       # writes the last published amount back and exits non-zero, the deploy
       # still goes out, and the last step turns the run red.
       - name: Render funding bar
+        if: steps.newest.outputs.deploy == 'true'
         id: funding
         continue-on-error: true
         env:
@@ -40,6 +71,7 @@ jobs:
           BMC_TOKEN: ${{ secrets.BMC_TOKEN }}
         run: node scripts/funding.mjs
       - uses: cloudflare/wrangler-action@v3
+        if: steps.newest.outputs.deploy == 'true'
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: afe1136796a1aaacf06fd5e0d1ffa0a7
